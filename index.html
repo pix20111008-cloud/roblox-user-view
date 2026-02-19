@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#e9ecf1; margin:0; padding:20px; }
+    h2 { text-align:center; color:#2c3e50; margin-bottom:25px; }
+
+    #search-container {
+      text-align:center;
+      margin-bottom:20px;
+      background:white;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.05);
+      max-width:680px;
+      margin-left:auto;
+      margin-right:auto;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    input[type="text"] {
+      width:280px;
+      padding:11px 15px;
+      border-radius:8px;
+      border:1px solid #bdc3c7;
+      font-size:16px;
+      transition: border-color 0.3s;
+    }
+    input[type="text"]:focus { border-color: #3498db; outline: none; }
+    button {
+      padding:11px 20px;
+      border:none;
+      border-radius:8px;
+      background:#e74c3c;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition: background 0.3s;
+      font-weight:600;
+    }
+    button:hover { background:#c0392b; }
+    button:disabled { opacity:0.7; cursor:not-allowed; }
+
+    #result { max-width:980px; margin:0 auto; }
+
+    .card {
+      display:flex;
+      background:white;
+      border-radius:16px;
+      box-shadow:0 8px 25px rgba(0,0,0,0.1);
+      padding:30px;
+      margin-bottom:25px;
+      flex-wrap:wrap;
+    }
+
+    .avatar {
+      flex:0 0 180px;
+      max-width:180px;
+      margin-right:30px;
+      text-align:center;
+    }
+    .avatar img {
+      width:180px;
+      height:180px;
+      border-radius:12px;
+      object-fit:cover;
+      border:3px solid #e74c3c;
+      box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+      background:#f0f0f0;
+    }
+    .avatar b { display:block; margin-top:10px; font-size:16px; }
+
+    .info { flex:1; min-width:320px; }
+    .info h3 { color:#34495e; border-bottom:2px solid #ecf0f1; padding-bottom:8px; margin-top:0; margin-bottom:16px; }
+    .info p { margin:8px 0; font-size:15px; line-height:1.4; }
+    .info b { color:#2c3e50; }
+
+    .metrics { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+    .metric-card {
+      background:#f4f6f9;
+      border-left:4px solid #3498db;
+      border-radius:8px;
+      padding:10px 14px;
+      font-size:14px;
+      box-shadow:0 2px 4px rgba(0,0,0,0.05);
+      flex-grow: 1;
+      min-width: 120px;
+    }
+    .metric-card b { display:block; font-size:12px; color:#7f8c8d; margin-bottom:4px; }
+    .metric-card p { margin:0; font-weight: bold; color: #3498db; }
+
+    .group-list-item {
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      margin-bottom: 6px;
+      background: #ecf0f1;
+      border-radius: 8px;
+    }
+    .group-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      object-fit: cover;
+      border: 1px solid #bdc3c7;
+      background-color: #ddd;
+    }
+    .group-details { flex-grow: 1; }
+    .group-name { font-weight: bold; font-size: 15px; color: #2c3e50; }
+    .group-role { font-size: 13px; color: #3498db; margin-right: 10px; }
+    .group-members { font-size: 13px; color: #7f8c8d; }
+
+    .equipped-section, .friends-section { margin-top: 20px; }
+    .scroll-container {
+      display: flex;
+      overflow-x: auto;
+      padding: 10px 0;
+      gap: 12px;
+      scrollbar-width: thin;
+      -ms-overflow-style: -ms-autohiding-scrollbar;
+    }
+    .scroll-container::-webkit-scrollbar { height: 8px; }
+    .scroll-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+    .item-card {
+      flex: 0 0 auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      padding: 10px;
+      text-align: center;
+      width: 130px;
+      border: 1px solid #ddd;
+    }
+    .item-card img {
+      width: 100%;
+      height: 100px;
+      object-fit: contain;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background-color: #f8f8f8;
+    }
+    .item-card div:first-of-type {
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-card div:last-of-type {
+      font-size: 12px;
+      color: #e74c3c;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .friend-card {
+      flex: 0 0 auto;
+      width: 125px;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #dfe6e9;
+      text-align: center;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .friend-card:hover {
+      transform: translateY(-2px);
+      border-color: #3498db;
+      box-shadow: 0 6px 14px rgba(52,152,219,0.18);
+    }
+    .friend-card.friend-card-disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .friend-card.friend-card-disabled:hover {
+      transform: none;
+      border-color: #dfe6e9;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .friend-card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #f0f0f0;
+      border: 2px solid #ecf0f1;
+      margin-bottom: 8px;
+    }
+    .friend-name {
+      font-size: 13px;
+      font-weight: bold;
+      color: #2c3e50;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .friend-username {
+      font-size: 11px;
+      color: #7f8c8d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #status-message {
+      margin-top: -8px;
+      margin-bottom: 14px;
+      color: #e74c3c;
+      font-weight: bold;
+      font-size: 14px;
+      text-align: center;
+      min-height: 20px;
+      display: none;
+    }
+
+    #progress-container {
+      max-width: 680px;
+      margin: 0 auto 20px;
+      display: none;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.05);
+    }
+    #progress-meta {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+      gap:10px;
+    }
+    #progress-message {
+      font-weight: bold;
+      color: #34495e;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #progress-percent {
+      font-size:13px;
+      color:#3498db;
+      font-weight:700;
+      min-width:38px;
+      text-align:right;
+    }
+    #progress-bar {
+      width: 100%;
+      height: 10px;
+      background-color: #ecf0f1;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    #progress-indicator {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3498db, #60b7ff);
+      transition: width 0.25s ease-out;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>✨ Roblox User Info Viewer V2.3</h2>
+  <div id="search-container">
+    <input type="text" id="username" placeholder="Enter username">
+    <button id="search-button" onclick="searchUser()">検索</button>
+  </div>
+
+  <div id="progress-container">
+    <div id="progress-meta">
+      <div id="progress-message">Retrieving information...</div>
+      <div id="progress-percent">0%</div>
+    </div>
+    <div id="progress-bar">
+      <div id="progress-indicator"></div>
+    </div>
+  </div>
+
+  <div id="status-message"></div>
+  <div id="result"></div>
+
+  <script>
+    const statusDiv = document.getElementById('status-message');
+    const resultDiv = document.getElementById('result');
+    const usernameInput = document.getElementById('username');
+    const searchButton = document.getElementById('search-button');
+    const progressContainer = document.getElementById('progress-container');
+    const progressMessage = document.getElementById('progress-message');
+    const progressPercent = document.getElementById('progress-percent');
+    const progressIndicator = document.getElementById('progress-indicator');
+
+    const defaultGroupIcon = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="#bdc3c7"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.33 0 2.5.8 2.5 2s-1.17 2-2.5 2-2.5-.8-2.5-2 .8-2 2-2zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>';
+    const defaultItemImage = 'https://t6.rbxcdn.com/f04909f257d0792376c66c0d021c170d';
+    const defaultFriendImage = 'https://tr.rbxcdn.com/180DAY-624f5206d7b6f4f8a871fef12ff8e0cb/150/150/AvatarHeadshot/Png/noFilter';
+
+    function selectFriend(username, userId) {
+      const target = (username || '').trim() || String(userId || '').trim();
+      if (!target) return;
+      usernameInput.value = target;
+      searchUser(target);
+    }
+
+    function searchUser(forcedQuery) {
+  const name = (forcedQuery || usernameInput.value || '').trim();
+
+  if (!name) {
+    resultDiv.innerHTML =
+      "<p style='color:#e74c3c;text-align:center; font-weight:bold;'>ユーザー名またはユーザーIDを入力してください</p>";
+    return;
+  }
+
+  resultDiv.innerHTML = '';
+  statusDiv.style.display = 'none';
+  searchButton.disabled = true;
+  progressContainer.style.display = 'block';
+  setProgress(30, 'データ取得中...');
+
+  fetch(`https://script.google.com/macros/s/AKfycbwFly99nMU0n0GomdYsS0abNvP6udxAqZBzqC-H3HTjjOfHfcXdFsLkC7PBgxYha_Zk/exec?query=${encodeURIComponent(name)}`)
+    .then(res => res.json())
+    .then(data => {
+      showResult(data);   // ← これだけでOK
+    })
+    .catch(() => {
+      showError("通信エラーが発生しました");
+    });
+}
+
+
+    function showResult(data) {
+  searchButton.disabled = false;
+  setProgress(100, '✅ 検索完了！');
+
+  setTimeout(() => {
+    progressContainer.style.display = 'none';
+  }, 500);
+
+
+      if (data.error) {
+        showError(data.error);
+        return;
+      }
+
+      const equippedHtml = data.equippedItems.length
+        ? `<div class="scroll-container">${data.equippedItems.map(i =>
+            `<div class="item-card">
+              <img src="${i.img || defaultItemImage}" alt="${i.name} (ID: ${i.assetId})">
+              <div>${i.name}</div>
+              <div>${Number(i.price || 0).toLocaleString()} R$</div>
+            </div>`
+          ).join('')}</div>`
+        : '<p>装備アイテムはありません。</p>';
+
+      const groupsHtml = data.groups.length
+        ? data.groups.map(g =>
+            `<div class="group-list-item">
+              <img class="group-icon" src="${g.icon || defaultGroupIcon}" alt="Group Icon">
+              <div class="group-details">
+                <div class="group-name">${g.name}</div>
+                <div style="display:flex; justify-content: space-between; gap:10px; flex-wrap:wrap;">
+                  <span class="group-role">役職: ${g.role}</span>
+                  <span class="group-members">メンバー数: ${Number(g.memberCount || 0).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>`
+          ).join('')
+        : '<p>所属グループはありません。</p>';
+
+      const friendsForView = data.friends || [];
+      const friendsHtml = friendsForView.length
+        ? `<div class="scroll-container">${friendsForView.map(f => {
+            const friendUsername = (f.username || '').trim();
+            const friendDisplayName = (f.displayName || friendUsername || `User ${f.userId}`).trim();
+            const friendUserId = String(f.userId || '').trim();
+            const safeUsername = friendUsername.replace(/'/g, "\\'");
+            return `<div class="friend-card" onclick="selectFriend('${safeUsername}', '${friendUserId}')" title="${friendDisplayName} (${friendUsername ? '@' + friendUsername : 'ID: ' + friendUserId}) を表示">
+               <img src="${f.avatar || defaultFriendImage}" alt="${friendDisplayName}">
+               <div class="friend-name">${friendDisplayName}</div>
+               <div class="friend-username">${friendUsername ? '@' + friendUsername : 'ID: ' + friendUserId}</div>
+             </div>`;
+          }).join('')}</div>`
+        : '<p>フレンド情報はありません。</p>';
+
+      const createdDateOnly = (data.created || '').includes('T') ? data.created.split('T')[0] : (data.created || '不明');
+      const metricsHtml = `
+        <div class="metrics">
+          <div class="metric-card"><b>フレンド数</b><p>${Number(data.friendCount || 0).toLocaleString()}</p></div>
+          <div class="metric-card"><b>フォロワー数</b><p>${Number(data.followerCount || 0).toLocaleString()}</p></div>
+          <div class="metric-card"><b>アカウント作成日</b><p>${createdDateOnly}</p></div>
+          <div class="metric-card"><b>Banned</b><p>${data.isBanned}</p></div>
+          <div class="metric-card"><b>最終ログイン</b><p>${data.lastOnline}</p></div>
+          <div class="metric-card"><b>装備合計Robux価値</b><p>${Number(data.totalRobux || 0).toLocaleString()} R$</p></div>
+        </div>
+      `;
+
+      resultDiv.innerHTML = `
+        <div class="card">
+          <div class="avatar">
+            <img src="${data.avatar || ''}" alt="アバター画像"><br>
+            <b>${data.isOnline}</b>
+          </div>
+          <div class="info">
+            <h3>${data.displayName} (${data.userId})</h3>
+            ${metricsHtml}
+            <p><b>ユーザー名:</b> ${data.username}</p>
+            <p><b>Description:</b> ${data.description || 'プロフィール説明なし'}</p>
+
+            <div class="friends-section">
+              <p><b>フレンド一覧（クリックで切り替え）:</b></p>
+              ${friendsHtml}
+            </div>
+
+            <div id="group-container">
+              <p><b>所属グループ:</b></p>
+              ${groupsHtml}
+            </div>
+
+            <div class="equipped-section">
+              <p><b>装備中アイテム (${data.equippedItems.length}点):</b></p>
+              ${equippedHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showError(errorMessage) {
+  searchButton.disabled = false;
+  progressContainer.style.display = 'none';
+
+  const message = typeof errorMessage === 'string'
+    ? errorMessage
+    : (errorMessage && errorMessage.message) || '予期せぬエラーが発生しました。';
+
+  statusDiv.style.display = 'block';
+  statusDiv.textContent = `🚨 ${message}`;
+
+  resultDiv.innerHTML =
+    '<p style="color:#e74c3c;text-align:center; font-weight:bold; margin-top: 20px;">処理を完了できませんでした。</p>';
+}
+
+
+    usernameInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') searchUser();
+    });
+  </script>
+</body>
+</html>
